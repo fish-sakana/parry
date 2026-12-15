@@ -655,6 +655,7 @@ GameObject:
   - component: {fileID: 1689615207}
   - component: {fileID: 1689615206}
   - component: {fileID: 1689615205}
+  - component: {fileID: 1689615208}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -662,6 +663,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1689615208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1689615204}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a95e96a39463c5c4fbfe647dbd6a865b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  player: {fileID: 1990574632}
+  attackRange: 7
+  spaceParry: 1
+  visual: {fileID: 1689615206}
+  idle: {fileID: 21300000, guid: 9be5deff81e56ba49999f98f354fe3fb, type: 3}
+  ready: {fileID: -1580455172, guid: 84543d49187cdf7448b2b5c92c28b176, type: 3}
+  raised: {fileID: -1164205500, guid: 84543d49187cdf7448b2b5c92c28b176, type: 3}
+  swing: {fileID: 206029053, guid: 84543d49187cdf7448b2b5c92c28b176, type: 3}
+  finish: {fileID: 1287876840, guid: 84543d49187cdf7448b2b5c92c28b176, type: 3}
+  attackSpriteScale: 2.5
 --- !u!95 &1689615205
 Animator:
   serializedVersion: 7
@@ -670,7 +693,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1689615204}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 6674c59e344d87e40a507c1aaf68b072, type: 2}
   m_CullingMode: 0
