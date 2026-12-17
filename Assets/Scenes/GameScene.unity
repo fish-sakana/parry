@@ -684,7 +684,7 @@ MonoBehaviour:
   raised: {fileID: -1164205500, guid: 84543d49187cdf7448b2b5c92c28b176, type: 3}
   swing: {fileID: 206029053, guid: 84543d49187cdf7448b2b5c92c28b176, type: 3}
   finish: {fileID: 1287876840, guid: 84543d49187cdf7448b2b5c92c28b176, type: 3}
-  attackSpriteScale: 2.5
+  debugDeathKey: 1
 --- !u!95 &1689615205
 Animator:
   serializedVersion: 7
@@ -787,6 +787,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1990574632}
   - component: {fileID: 1990574631}
+  - component: {fileID: 1990574633}
   m_Layer: 0
   m_Name: PL
   m_TagString: Untagged
@@ -794,6 +795,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1990574633
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1990574630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 895301d65cae4dcab34e317269c63d33, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  moveSpeed: 4
+  leftLimit: -5.5
+  rightLimit: 0
+  flashDuration: 0.16
+  flashShader: {fileID: 4800000, guid: b41ec48de27144b7943cefb783f6ae26, type: 3}
 --- !u!212 &1990574631
 SpriteRenderer:
   m_ObjectHideFlags: 0

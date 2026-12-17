@@ -9,6 +9,7 @@ public class EnemyFSM : MonoBehaviour
     [SerializeField] private Transform player;
     [SerializeField, Min(0)] private float attackRange = 7f;
     [SerializeField] private bool spaceParry;
+    [SerializeField] private bool debugDeathKey;
 
     [Header("各状態の秒数")]
     [SerializeField, Min(0)] private float idleDuration = 0f;
@@ -23,7 +24,6 @@ public class EnemyFSM : MonoBehaviour
     [SerializeField] private SpriteRenderer visual;
     [SerializeField] private Sprite idle, ready, raised, swing, finish;
     [SerializeField] private Sprite stunned, dead;
-    [SerializeField, Min(.01f)] private float attackSpriteScale = 1f;
     [SerializeField] private bool facesLeft = true;
 
     [Header("命中・パリィ成功時に呼ぶ処理")]
@@ -32,7 +32,6 @@ public class EnemyFSM : MonoBehaviour
 
     public EnemyState State { get; private set; }
     private float stateTimer;
-    private Vector3 baseScale;
     private Color baseColor;
     private bool facingRight;
 
@@ -44,7 +43,6 @@ public class EnemyFSM : MonoBehaviour
         if (!visual) visual = GetComponentInChildren<SpriteRenderer>();
         if (!visual) return;
         if (!idle) idle = visual.sprite;
-        baseScale = visual.transform.localScale;
         baseColor = visual.color;
     }
 
@@ -57,12 +55,21 @@ public class EnemyFSM : MonoBehaviour
         switch (State)
         {
             case EnemyState.Idle:
+#if ENABLE_LEGACY_INPUT_MANAGER
+                // 課題の録画用。待機中にだけ死亡を実演できる。
+                if (debugDeathKey && Input.GetKeyDown(KeyCode.K))
+                {
+                    Die();
+                    break;
+                }
+#endif
                 if (player) facingRight = player.position.x > transform.position.x;
                 if (InRange && stateTimer >= idleDuration) ChangeState(EnemyState.Telegraph);
                 break;
             case EnemyState.Telegraph:
-                // 構えたら最後まで振り切る。離れた相手には当たらない。
-                if (stateTimer >= telegraphDuration) ChangeState(EnemyState.Attack);
+                // 構え中に間合いから離れたら攻撃を取りやめる。
+                if (!InRange) ChangeState(EnemyState.Idle);
+                else if (stateTimer >= telegraphDuration) ChangeState(EnemyState.Attack);
                 break;
             case EnemyState.Attack:
 #if ENABLE_LEGACY_INPUT_MANAGER
@@ -108,42 +115,34 @@ public class EnemyFSM : MonoBehaviour
         if (!visual) return;
         Sprite frame = idle;
         Color tint = Color.white;
-        float stretch = 1f;
-        float width = 1f;
         switch (State)
         {
             case EnemyState.Idle:
-                stretch += .015f * Mathf.Sin(stateTimer * 4f);
                 break;
             case EnemyState.Telegraph:
                 float t = Mathf.Clamp01(stateTimer / telegraphDuration);
                 frame = t < .4f ? ready : raised;
-                stretch -= .09f * t;
                 tint = telegraphDuration - stateTimer <= warningDuration
                     ? Color.yellow : Color.Lerp(Color.white, new Color(1,.55f,.35f), t);
                 break;
             case EnemyState.Attack:
                 frame = stateTimer < attackDuration * .4f ? swing : finish;
-                width = 1.1f;
                 tint = new Color(1,.32f,.3f);
                 break;
             case EnemyState.Stun:
-                // 敵だけを一瞬静止させ、反動を徐々に弱める。
+                // パリィ直後は水色に光らせ、その後は硬直色を保つ。
                 float elapsed = Mathf.Max(0, stateTimer - hitStop);
                 frame = stunned ? stunned : ready;
                 tint = elapsed == 0 ? Color.cyan : new Color(.65f,.85f,1);
-                stretch = .92f + .14f * Mathf.Cos(elapsed * 38) * Mathf.Exp(-elapsed * 7);
                 break;
             case EnemyState.Cooldown:
                 float recovery = Mathf.Clamp01(stateTimer / Mathf.Max(.01f, cooldownDuration));
                 frame = recovery < .65f ? finish : ready;
-                stretch = .85f + .15f * recovery;
                 tint = Color.Lerp(Color.gray, Color.white, recovery);
                 break;
             case EnemyState.Die:
                 frame = dead ? dead : idle;
                 float fade = Mathf.Clamp01(stateTimer / .45f);
-                stretch -= .55f * fade;
                 tint = new Color(1,1,1,1 - fade);
                 break;
         }
@@ -151,9 +150,5 @@ public class EnemyFSM : MonoBehaviour
         visual.sprite = frame ? frame : idle;
         visual.flipX = facingRight == facesLeft;
         visual.color = baseColor * tint;
-        // 攻撃シートと待機画像の解像度差を補正する。
-        float scale = visual.sprite == idle ? 1f : attackSpriteScale;
-        visual.transform.localScale = new Vector3(baseScale.x * scale * width,
-            baseScale.y * scale * stretch, baseScale.z);
     }
 }
